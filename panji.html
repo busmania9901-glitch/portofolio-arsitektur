@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER KALA — Architecture & Spatial Practice</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP & ScrollTrigger via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Konfigurasi Tailwind Custom Palette & Typography -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F4F3EF',
+            travertine: '#E8E6DF',
+            charcoal: '#141413',
+            concrete: '#686661',
+            terracotta: '#B85D3B',
+            hairline: 'rgba(20, 20, 19, 0.14)',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+          transitionTimingFunction: {
+            architectural: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM STYLES — BRUTALIST WARMTH & ARCHITECTURAL PRECISION
+       ========================================================================== */
+    :root {
+      --bg-primary: #F4F3EF;
+      --bg-secondary: #E8E6DF;
+      --text-primary: #141413;
+      --text-secondary: #686661;
+      --accent: #B85D3B;
+      --ease-arch: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background-color: var(--accent);
+      color: #F4F3EF;
+    }
+
+    /* Subtle Architectural Paper Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom Cursor (Desktop Pointer Devices Only) */
+    @media (hover: hover) and (pointer: fine) {
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        background-color: var(--text-primary);
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.45s var(--ease-arch),
+          height 0.45s var(--ease-arch),
+          background-color 0.35s var(--ease-arch),
+          opacity 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .custom-cursor.is-project {
+        width: 108px;
+        height: 108px;
+        background-color: var(--accent);
+        box-shadow: 0 20px 40px -15px rgba(184, 93, 59, 0.55);
+      }
+
+      .custom-cursor.is-link {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(20, 20, 19, 0.12);
+        border: 1px solid var(--text-primary);
+      }
+
+      .custom-cursor-label {
+        font-family: 'Space Mono', monospace;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        line-height: 1.25;
+        text-align: center;
+        color: #F4F3EF;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 0.25s ease, transform 0.35s var(--ease-arch);
+        padding: 0 8px;
+        text-transform: uppercase;
+      }
+
+      .custom-cursor.is-project .custom-cursor-label {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .custom-cursor {
+        display: none !important;
+      }
+    }
+
+    /* Blueprint SVG Stroke Animation */
+    .blueprint-line {
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+    }
+
+    /* Project Card Image Smooth Zoom */
+    .project-img-wrap img {
+      transition: transform 1.1s var(--ease-arch), filter 0.8s ease;
+    }
+    .project-card:hover .project-img-wrap img {
+      transform: scale(1.055);
+    }
+
+    /* Architectural Blueprint Grid Background (Used inside Comparison Slider) */
+    .blueprint-grid-bg {
+      background-color: #16181A;
+      background-image:
+        linear-gradient(to right, rgba(244, 243, 239, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 243, 239, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(184, 93, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(184, 93, 59, 0.18) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Procedural Material Textures */
+    .texture-concrete {
+      background-color: #C7C4BC;
+      background-image:
+        radial-gradient(rgba(20, 20, 19, 0.14) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 0),
+        linear-gradient(135deg, rgba(20, 20, 19, 0.06) 25%, transparent 25%);
+      background-size: 14px 14px, 23px 23px, 40px 40px;
+      background-position: 0 0, 7px 9px, 0 0;
+    }
+
+    .texture-teak {
+      background-color: #8B5A36;
+      background-image:
+        repeating-linear-gradient(
+          92deg,
+          rgba(42, 22, 10, 0.22) 0px,
+          rgba(42, 22, 10, 0.22) 2px,
+          transparent 2px,
+          transparent 7px,
+          rgba(168, 112, 68, 0.25) 7px,
+          rgba(168, 112, 68, 0.25) 11px
+        );
+    }
+
+    .texture-corten {
+      background-color: #9C4327;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(61, 24, 14, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(214, 116, 73, 0.4) 0%, transparent 50%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(20, 20, 19, 0.08) 0px,
+          rgba(20, 20, 19, 0.08) 1px,
+          transparent 1px,
+          transparent 6px
+        );
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F3EF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B8B5AD;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B85D3B;
+    }
+
+    /* Underline Input Transition */
+    .arch-input {
+      background: transparent;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.25);
+      transition: border-color 0.4s var(--ease-arch);
+    }
+    .arch-input:focus {
+      outline: none;
+      border-bottom-color: #B85D3B;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-charcoal antialiased selection:bg-terracotta selection:text-alabaster">
+
+  <!-- Subtle Paper Grain Texture -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Custom Interactive Cursor -->
+  <div id="customCursor" class="custom-cursor" aria-hidden="true">
+    <span class="custom-cursor-label">VIEW<br/>PROJECT</span>
+  </div>
+
+  <!-- ========================================================================
+       1. PRELOADER — ARCHITECTURAL BLUEPRINT LINE & COUNTER
+       ======================================================================== -->
+  <div
+    id="preloader"
+    class="fixed inset-0 z-[100] bg-charcoal text-alabaster flex flex-col justify-between p-6 sm:p-10 md:p-14"
+  >
+    <!-- Top Architectural Metadata -->
+    <div class="flex justify-between items-center font-mono text-[11px] tracking-[0.2em] uppercase text-alabaster/60">
+      <span>ATELIER KALA // PRACTICE</span>
+      <span>SCALE 1:100 — METRIC</span>
+    </div>
+
+    <!-- Center Architectural Floorplan SVG -->
+    <div class="relative w-full max-w-md mx-auto my-auto flex flex-col items-center">
+      <svg
+        viewBox="0 0 320 200"
+        class="w-full h-auto stroke-alabaster/80 fill-none"
+        stroke-width="1"
+      >
+        <!-- Outer Structural Wall -->
+        <rect x="30" y="30" width="260" height="140" class="blueprint-line" />
+        <!-- Inner Cantilever Volume -->
+        <rect x="65" y="55" width="145" height="90" class="blueprint-line" stroke="#B85D3B" stroke-width="1.25" />
+        <!-- Courtyard Axis Lines -->
+        <line x1="15" y1="100" x2="305" y2="100" stroke-dasharray="4 4" class="blueprint-line" opacity="0.45" />
+        <line x1="160" y1="15" x2="160" y2="185" stroke-dasharray="4 4" class="blueprint-line" opacity="0.45" />
+        <!-- North Compass Circle -->
+        <circle cx="255" cy="75" r="16" class="blueprint-line" />
+        <line x1="255" y1="54" x2="255" y2="96" class="blueprint-line" />
+        <!-- Dimension Markers -->
+        <path d="M30 20 L290 20 M30 16 L30 24 M290 16 L290 24" class="blueprint-line" opacity="0.5" />
+      </svg>
+
+      <div class="mt-6 flex items-baseline gap-3">
+        <span class="font-mono text-xs tracking-[0.25em] uppercase text-alabaster/50">CALIBRATING SPACE</span>
+        <span id="preloaderCounter" class="font-display italic text-4xl sm:text-5xl text-alabaster">0%</span>
+      </div>
+    </div>
+
+    <!-- Bottom Progress Bar -->
+    <div class="w-full">
+      <div class="w-full h-[1px] bg-alabaster/15 overflow-hidden">
+        <div id="preloaderBar" class="h-full bg-terracotta w-0"></div>
+      </div>
+      <div class="flex justify-between mt-3 font-mono text-[10px] tracking-[0.18em] text-alabaster/45 uppercase">
+        <span>SURABAYA — BALI — JAKARTA</span>
+        <span>EST. 2016</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. NAVIGATION BAR — MINIMALIST FIXED GLASSMORPHISM
+       ======================================================================== -->
+  <header
+    id="navbar"
+    class="fixed top-0 left-0 right-0 z-50 bg-alabaster/80 backdrop-blur-md border-b border-hairline transition-transform duration-500 ease-architectural"
+  >
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Left: Studio Brand -->
+      <a
+        href="#top"
+        class="hover-link font-display text-xl sm:text-2xl font-semibold tracking-[0.14em] uppercase text-charcoal flex items-center gap-2.5"
+      >
+        <span class="w-2 h-2 rounded-full bg-terracotta inline-block"></span>
+        <span>ATELIER KALA</span>
+      </a>
+
+      <!-- Center: Geographic Coordinates & Live Local Time -->
+      <div class="hidden lg:flex items-center gap-3 font-mono text-[11px] tracking-[0.16em] text-concrete uppercase">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse"></span>
+        <span>07°15'S 112°45'E — SURABAYA</span>
+        <span class="text-charcoal/25">|</span>
+        <span id="studioClock" class="text-charcoal">06:46 WIB</span>
+      </div>
+
+      <!-- Right: Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 font-mono text-xs tracking-[0.16em] uppercase">
+        <a href="#works" class="hover-link text-charcoal/80 hover:text-terracotta transition-colors">Works</a>
+        <a href="#philosophy" class="hover-link text-charcoal/80 hover:text-terracotta transition-colors">Philosophy</a>
+        <a href="#materials" class="hover-link text-charcoal/80 hover:text-terracotta transition-colors">Materials</a>
+        <a
+          href="#contact"
+          class="hover-link px-4 py-2 rounded-full border border-charcoal text-charcoal hover:bg-charcoal hover:text-alabaster transition-all duration-300"
+        >
+          Contact
+        </a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobileMenuBtn"
+        aria-label="Toggle Menu"
+        class="md:hidden p-2.5 rounded-lg border border-hairline text-charcoal hover:bg-travertine transition-colors"
+      >
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div
+      id="mobileMenu"
+      class="hidden md:hidden bg-alabaster border-b border-hairline px-6 py-8 flex flex-col gap-5"
+    >
+      <div class="font-mono text-[11px] tracking-[0.16em] text-concrete uppercase pb-3 border-b border-hairline">
+        07°15'S 112°45'E — SURABAYA, ID
+      </div>
+      <a href="#works" class="mobile-nav-link font-display text-3xl text-charcoal hover:text-terracotta">01. Selected Works</a>
+      <a href="#philosophy" class="mobile-nav-link font-display text-3xl text-charcoal hover:text-terracotta">02. Philosophy</a>
+      <a href="#materials" class="mobile-nav-link font-display text-3xl text-charcoal hover:text-terracotta">03. Materiality</a>
+      <a href="#contact" class="mobile-nav-link font-display text-3xl text-terracotta">04. Start a Project →</a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       3. HERO SECTION — EDITORIAL OVERSIZED TYPOGRAPHY & PARALLAX ARCHITECTURE
+       ======================================================================== -->
+  <main id="top" class="pt-20">
+    <section class="relative max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12 pt-10 sm:pt-16 pb-16 sm:pb-24">
+      <!-- Top Architectural Index Bar -->
+      <div class="hero-reveal flex flex-wrap justify-between items-center gap-4 pb-6 mb-8 border-b border-hairline font-mono text-[11px] tracking-[0.18em] text-concrete uppercase">
+        <span>INDEX 00 // SPATIAL MONOGRAPH</span>
+        <span>TROPICAL BRUTALISM & HONEST MATERIALITY</span>
+        <span class="hidden sm:inline">ARCHIVE 2016 — 2026</span>
+      </div>
+
+      <!-- Oversized Editorial Headline -->
+      <div class="relative z-10">
+        <h1 class="hero-reveal font-display font-normal text-[3.25rem] sm:text-[5.25rem] md:text-[6.8rem] lg:text-[8.2rem] leading-[0.92] tracking-[-0.03em] text-charcoal uppercase">
+          FORM FOLLOWS
+          <span class="block italic font-normal text-terracotta pl-0 sm:pl-16 md:pl-28">
+            LIGHT &amp; SILENCE
+          </span>
+        </h1>
+      </div>
+
+      <!-- Overlapping Editorial Grid: Intro Copy + Full-Bleed Parallax Architectural Render -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mt-8 sm:mt-10 lg:-mt-6">
+        <!-- Left Intro Philosophy -->
+        <div class="hero-reveal lg:col-span-4 order-2 lg:order-1 flex flex-col justify-between space-y-6 pb-2">
+          <div class="w-10 h-[1px] bg-terracotta"></div>
+          <p class="text-base sm:text-lg leading-relaxed text-charcoal/85 font-light">
+            Atelier Kala adalah praktik arsitektur lintas disiplin di Indonesia yang merancang ruang tinggal, galeri budaya, dan paviliun tropis melalui dialog jujur antara beton ekspos, cahaya alami, dan iklim khatulistiwa.
+          </p>
+          <div class="pt-2 flex items-center gap-6">
+            <a
+              href="#works"
+              class="hover-link group inline-flex items-center gap-3 font-mono text-xs tracking-[0.18em] uppercase text-charcoal border-b border-charcoal pb-1.5 hover:text-terracotta hover:border-terracotta transition-colors"
+            >
+              <span>Explore Monograph</span>
+              <i data-lucide="arrow-down-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"></i>
+            </a>
+          </div>
+
+          <!-- Key Architectural Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-hairline font-mono">
+            <div>
+              <div class="text-xl sm:text-2xl font-bold text-charcoal">38+</div>
+              <div class="text-[10px] tracking-[0.14em] text-concrete uppercase mt-1">Built Works</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-bold text-charcoal">09</div>
+              <div class="text-[10px] tracking-[0.14em] text-concrete uppercase mt-1">Design Awards</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-bold text-charcoal">100%</div>
+              <div class="text-[10px] tracking-[0.14em] text-concrete uppercase mt-1">Passive Cooling</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Parallax Hero Architectural Image -->
+        <div class="hero-reveal lg:col-span-8 order-1 lg:order-2">
+          <div class="relative w-full h-[52vh] sm:h-[64vh] lg:h-[74vh] rounded-2xl overflow-hidden bg-travertine shadow-sm">
+            <img
+              id="heroParallaxImg"
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85"
+              onerror="this.src='https://placehold.co/1600x1000/E8E6DF/141413?text=ATELIER+KALA+CONCRETE+PAVILION'"
+              alt="Monolithic concrete pavilion with warm sunlight shadows"
+              class="w-full h-[118%] object-cover object-center -translate-y-[8%]"
+            />
+            <!-- Subtle Technical Caption Tag -->
+            <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex flex-wrap justify-between items-center gap-2 bg-alabaster/85 backdrop-blur-md px-4 py-2.5 rounded-xl border border-hairline font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-charcoal">
+              <span>FEATURED // VILLA BATU PUTIH, ULUWATU</span>
+              <span class="text-terracotta">LAT -8.8291° / LON 115.0870°</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. SELECTED WORKS — INTERACTIVE FILTER & ASYMMETRIC EDITORIAL GRID
+         ======================================================================== -->
+    <section id="works" class="py-20 sm:py-28 border-t border-hairline">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12">
+        <!-- Section Header + Interactive Category Filter -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-hairline">
+          <div>
+            <div class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase mb-3">
+              01 // SELECTED ARCHIVE
+            </div>
+            <h2 class="font-display text-4xl sm:text-6xl md:text-7xl font-normal tracking-[-0.02em] text-charcoal">
+              Built Environments
+            </h2>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div id="filterControls" class="flex flex-wrap gap-2 sm:gap-3" role="tablist" aria-label="Filter Proyek Arsitektur">
+            <button
+              data-filter="All"
+              class="filter-btn active hover-link px-4 sm:px-5 py-2.5 rounded-full font-mono text-xs tracking-[0.14em] uppercase transition-all duration-300 bg-charcoal text-alabaster border border-charcoal"
+            >
+              All (04)
+            </button>
+            <button
+              data-filter="Residential"
+              class="filter-btn hover-link px-4 sm:px-5 py-2.5 rounded-full font-mono text-xs tracking-[0.14em] uppercase transition-all duration-300 bg-transparent text-charcoal border border-hairline hover:border-charcoal"
+            >
+              Residential
+            </button>
+            <button
+              data-filter="Cultural"
+              class="filter-btn hover-link px-4 sm:px-5 py-2.5 rounded-full font-mono text-xs tracking-[0.14em] uppercase transition-all duration-300 bg-transparent text-charcoal border border-hairline hover:border-charcoal"
+            >
+              Cultural
+            </button>
+            <button
+              data-filter="Commercial"
+              class="filter-btn hover-link px-4 sm:px-5 py-2.5 rounded-full font-mono text-xs tracking-[0.14em] uppercase transition-all duration-300 bg-transparent text-charcoal border border-hairline hover:border-charcoal"
+            >
+              Commercial
+            </button>
+            <button
+              data-filter="Interior"
+              class="filter-btn hover-link px-4 sm:px-5 py-2.5 rounded-full font-mono text-xs tracking-[0.14em] uppercase transition-all duration-300 bg-transparent text-charcoal border border-hairline hover:border-charcoal"
+            >
+              Interior
+            </button>
+          </div>
+        </div>
+
+        <!-- Asymmetric Editorial Projects Grid -->
+        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-12 gap-y-16 md:gap-x-10 mt-14">
+          <!-- Injected dynamically via JS so filtering & modal sync cleanly -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. STUDIO PHILOSOPHY — STICKY ARCHITECTURAL PILLARS
+         ======================================================================== -->
+    <section id="philosophy" class="py-20 sm:py-28 bg-travertine/75 border-t border-hairline">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <!-- Left Sticky Column -->
+          <div class="lg:col-span-5">
+            <div class="lg:sticky lg:top-28 space-y-6">
+              <div class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase">
+                02 // DESIGN PHILOSOPHY
+              </div>
+              <h2 class="font-display text-4xl sm:text-6xl leading-[1.02] tracking-[-0.02em] text-charcoal">
+                Arsitektur sebagai <span class="italic">instrumen penangkap waktu</span>.
+              </h2>
+              <p class="text-concrete text-base sm:text-lg leading-relaxed font-light">
+                Kami percaya bangunan terbaik di iklim tropis tidak melawan alam, melainkan membuka diri terhadap pergerakan matahari, angin muson, dan patina material yang menua dengan anggun.
+              </p>
+
+              <!-- Architectural Diagram Card -->
+              <div class="p-6 rounded-2xl bg-alabaster border border-hairline mt-8">
+                <div class="flex justify-between items-center font-mono text-[10px] tracking-[0.16em] text-concrete uppercase mb-4">
+                  <span>SOLAR SECTION STUDY</span>
+                  <span>AZIMUTH 285°</span>
+                </div>
+                <svg viewBox="0 0 360 120" class="w-full h-auto stroke-charcoal fill-none" stroke-width="1.1">
+                  <!-- Ground Line -->
+                  <line x1="10" y1="100" x2="350" y2="100" />
+                  <!-- Cantilever Roof -->
+                  <rect x="60" y="36" width="210" height="8" fill="#141413" />
+                  <!-- Vertical Columns -->
+                  <line x1="90" y1="44" x2="90" y2="100" stroke-width="2" />
+                  <line x1="230" y1="44" x2="230" y2="100" stroke-width="2" />
+                  <!-- Sun Rays Entering at Angle -->
+                  <line x1="310" y1="12" x2="180" y2="100" stroke="#B85D3B" stroke-dasharray="3 3" />
+                  <line x1="335" y1="22" x2="225" y2="100" stroke="#B85D3B" stroke-dasharray="3 3" />
+                  <circle cx="322" cy="16" r="6" fill="#B85D3B" stroke="none" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 3 Pillars -->
+          <div class="lg:col-span-7 space-y-8">
+            <!-- Pillar 01 -->
+            <article class="philosophy-card p-8 sm:p-10 rounded-2xl bg-alabaster border border-hairline transition-transform duration-500 hover:-translate-y-1">
+              <div class="flex justify-between items-start mb-6">
+                <span class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase">PILLAR // 01</span>
+                <i data-lucide="sun" class="w-5 h-5 text-charcoal/60"></i>
+              </div>
+              <h3 class="font-display text-3xl sm:text-4xl text-charcoal mb-4">Contextual Light &amp; Shadow</h3>
+              <p class="text-concrete leading-relaxed">
+                Cahaya matahari khatulistiwa yang intens diolah melalui sirip beton, kisi kayu jati, dan skylight tersembunyi—menciptakan gradasi bayangan yang berubah setiap jam sebagai penanda waktu alami di dalam ruang.
+              </p>
+            </article>
+
+            <!-- Pillar 02 -->
+            <article class="philosophy-card p-8 sm:p-10 rounded-2xl bg-alabaster border border-hairline transition-transform duration-500 hover:-translate-y-1">
+              <div class="flex justify-between items-start mb-6">
+                <span class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase">PILLAR // 02</span>
+                <i data-lucide="layers" class="w-5 h-5 text-charcoal/60"></i>
+              </div>
+              <h3 class="font-display text-3xl sm:text-4xl text-charcoal mb-4">Honest Materiality</h3>
+              <p class="text-concrete leading-relaxed">
+                Tanpa lapisan kosmetik berlebih. Beton cor cetak papan kayu, batu kapur lokal, baja Corten, dan kayu ulin reklamasi dibiarkan tampil apa adanya agar tekstur alami serta jejak pengerjaan tangan pengrajin lokal tetap terbaca.
+              </p>
+            </article>
+
+            <!-- Pillar 03 -->
+            <article class="philosophy-card p-8 sm:p-10 rounded-2xl bg-alabaster border border-hairline transition-transform duration-500 hover:-translate-y-1">
+              <div class="flex justify-between items-start mb-6">
+                <span class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase">PILLAR // 03</span>
+                <i data-lucide="wind" class="w-5 h-5 text-charcoal/60"></i>
+              </div>
+              <h3 class="font-display text-3xl sm:text-4xl text-charcoal mb-4">Biophilic &amp; Passive Ventilation</h3>
+              <p class="text-concrete leading-relaxed">
+                Setiap denah mengintegrasikan taman dalam (inner courtyard), kolam reflektif, dan ventilasi silang bertekanan rendah untuk menurunkan suhu mikro hingga 4°C secara alami tanpa ketergantungan pendingin buatan.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. MATERIAL PALETTE — TACTILE ARCHITECTURAL SPECIMENS
+         ======================================================================== -->
+    <section id="materials" class="py-20 sm:py-28 border-t border-hairline">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+            <div class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase mb-3">
+              03 // TACTILE LIBRARY
+            </div>
+            <h2 class="font-display text-4xl sm:text-6xl font-normal tracking-[-0.02em] text-charcoal">
+              Primary Material Palette
+            </h2>
+          </div>
+          <p class="max-w-md text-sm sm:text-base text-concrete font-light">
+            Spesifikasi material inti yang dikurasi berdasarkan ketahanan kelembapan tropis, jejak karbon rendah, dan karakter penuaan alami.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Specimen 01: Exposed Cast Concrete -->
+          <div class="group rounded-2xl bg-travertine/60 border border-hairline overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-52 w-full texture-concrete relative overflow-hidden border-b border-hairline">
+                <span class="absolute top-4 left-4 bg-alabaster/90 backdrop-blur-sm px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase">
+                  SPEC // MAT-01
+                </span>
+              </div>
+              <div class="p-6 sm:p-8">
+                <h3 class="font-display text-2xl sm:text-3xl text-charcoal mb-2">Board-Formed Concrete</h3>
+                <p class="text-sm text-concrete leading-relaxed mb-6">
+                  Beton struktural K-350 dicetak menggunakan bekisting papan kayu pinus kasar untuk merekam serat kayu ke permukaan dinding monolitik.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 sm:px-8 py-4 bg-alabaster/60 border-t border-hairline font-mono text-[11px] flex justify-between text-charcoal/80">
+              <span>DENSITY: 2,400 KG/M³</span>
+              <span>FINISH: RAW MATTE</span>
+            </div>
+          </div>
+
+          <!-- Specimen 02: Reclaimed Teak Wood -->
+          <div class="group rounded-2xl bg-travertine/60 border border-hairline overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-52 w-full texture-teak relative overflow-hidden border-b border-hairline">
+                <span class="absolute top-4 left-4 bg-alabaster/90 backdrop-blur-sm px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase">
+                  SPEC // MAT-02
+                </span>
+              </div>
+              <div class="p-6 sm:p-8">
+                <h3 class="font-display text-2xl sm:text-3xl text-charcoal mb-2">Reclaimed Java Teak</h3>
+                <p class="text-sm text-concrete leading-relaxed mb-6">
+                  Kayu jati tua daur ulang dari struktur kolonial Jawa Tengah dengan kandungan minyak alami tinggi untuk kisi fasad dan plafon.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 sm:px-8 py-4 bg-alabaster/60 border-t border-hairline font-mono text-[11px] flex justify-between text-charcoal/80">
+              <span>DENSITY: 680 KG/M³</span>
+              <span>FINISH: BEESWAX OIL</span>
+            </div>
+          </div>
+
+          <!-- Specimen 03: Weathered Corten Steel -->
+          <div class="group rounded-2xl bg-travertine/60 border border-hairline overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-52 w-full texture-corten relative overflow-hidden border-b border-hairline">
+                <span class="absolute top-4 left-4 bg-alabaster/90 backdrop-blur-sm px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase">
+                  SPEC // MAT-03
+                </span>
+              </div>
+              <div class="p-6 sm:p-8">
+                <h3 class="font-display text-2xl sm:text-3xl text-charcoal mb-2">Weathered Corten Steel</h3>
+                <p class="text-sm text-concrete leading-relaxed mb-6">
+                  Pelat baja paduan rendah yang membentuk lapisan oksida pelindung berwarna terakota hangat saat terpapar hujan dan udara pesisir.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 sm:px-8 py-4 bg-alabaster/60 border-t border-hairline font-mono text-[11px] flex justify-between text-charcoal/80">
+              <span>THICKNESS: 6.0 MM</span>
+              <span>FINISH: NATURAL PATINA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         7. INTERACTIVE FOOTER & PROJECT CONSULTATION FORM
+         ======================================================================== -->
+    <footer id="contact" class="bg-travertine border-t border-hairline pt-20 sm:pt-28 pb-12">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 md:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 pb-20 border-b border-hairline">
+          <!-- Left Invitation & Studio Info -->
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-10">
+            <div>
+              <div class="font-mono text-xs tracking-[0.2em] text-terracotta uppercase mb-4">
+                04 // NEW COMMISSIONS
+              </div>
+              <h2 class="font-display text-4xl sm:text-6xl leading-[1.02] tracking-[-0.02em] text-charcoal mb-6">
+                Mari merancang ruang yang <span class="italic">bermakna</span>.
+              </h2>
+              <p class="text-concrete leading-relaxed">
+                Kami menerima komisi terbatas setiap tahun untuk memastikan keterlibatan penuh mulai dari studi tapak, pengembangan konsep, hingga pengawasan konstruksi.
+              </p>
+            </div>
+
+            <div class="space-y-4 font-mono text-xs text-charcoal/85">
+              <div>
+                <span class="text-concrete block text-[10px] tracking-[0.16em] uppercase mb-1">STUDIO ADDRESS</span>
+                Jl. Dharmahusada Indah Timur No. 42, Surabaya 60115, Indonesia
+              </div>
+              <div>
+                <span class="text-concrete block text-[10px] tracking-[0.16em] uppercase mb-1">DIRECT INQUIRIES</span>
+                studio@atelierkala.id &nbsp;//&nbsp; +62 31 594 8821
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Minimalist Underline Consultation Form -->
+          <div class="lg:col-span-7 bg-alabaster p-7 sm:p-10 md:p-12 rounded-2xl border border-hairline">
+            <form id="consultationForm" class="space-y-7">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                <div>
+                  <label for="clientName" class="block font-mono text-[10px] tracking-[0.18em] uppercase text-concrete mb-2">
+                    01. Nama Lengkap *
+                  </label>
+                  <input
+                    type="text"
+                    id="clientName"
+                    required
+                    placeholder="cth. Arga Pratama"
+                    class="arch-input w-full py-2.5 text-base text-charcoal placeholder:text-concrete/45"
+                  />
+                </div>
+                <div>
+                  <label for="clientEmail" class="block font-mono text-[10px] tracking-[0.18em] uppercase text-concrete mb-2">
+                    02. Alamat Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="clientEmail"
+                    required
+                    placeholder="arga@domain.com"
+                    class="arch-input w-full py-2.5 text-base text-charcoal placeholder:text-concrete/45"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                <div>
+                  <label for="projectType" class="block font-mono text-[10px] tracking-[0.18em] uppercase text-concrete mb-2">
+                    03. Tipologi Proyek
+                  </label>
+                  <select
+                    id="projectType"
+                    class="arch-input w-full py-2.5 text-base text-charcoal bg-transparent"
+                  >
+                    <option value="Residential">Private Residence / Villa</option>
+                    <option value="Commercial">Commercial / Hospitality</option>
+                    <option value="Cultural">Cultural / Gallery Pavilion</option>
+                    <option value="Interior">Spatial Interior Architecture</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="projectLocation" class="block font-mono text-[10px] tracking-[0.18em] uppercase text-concrete mb-2">
+                    04. Lokasi &amp; Estimasi Luas
+                  </label>
+                  <input
+                    type="text"
+                    id="projectLocation"
+                    placeholder="cth. Ubud, Bali — 450 m²"
+                    class="arch-input w-full py-2.5 text-base text-charcoal placeholder:text-concrete/45"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="projectBrief" class="block font-mono text-[10px] tracking-[0.18em] uppercase text-concrete mb-2">
+                  05. Catatan Singkat Visi Ruang *
+                </label>
+                <textarea
+                  id="projectBrief"
+                  rows="3"
+                  required
+                  placeholder="Ceritakan karakter lahan, kebutuhan ruang, dan target waktu pelaksanaan..."
+                  class="arch-input w-full py-2.5 text-base text-charcoal placeholder:text-concrete/45 resize-none"
+                ></textarea>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <button
+                  type="submit"
+                  class="hover-link inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-full bg-charcoal text-alabaster font-mono text-xs tracking-[0.18em] uppercase hover:bg-terracotta transition-colors duration-300"
+                >
+                  <span>Kirim Brief Proyek</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+
+                <span class="font-mono text-[11px] text-concrete">
+                  Response time: 1–2 business days
+                </span>
+              </div>
+
+              <!-- Interactive Feedback Box (Replaces alert) -->
+              <div
+                id="formSuccessBanner"
+                class="hidden p-4 rounded-xl bg-charcoal text-alabaster font-mono text-xs leading-relaxed flex items-start gap-3"
+              >
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-terracotta shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="block uppercase tracking-[0.14em] text-terracotta mb-1">BRIEF DITERIMA // REF #AK-2026</strong>
+                  <span id="formSuccessText">Terima kasih. Tim prinsipal kami akan segera meninjau studi tapak Anda dan menghubungi melalui email.</span>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bottom Copyright & Socials -->
+        <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[11px] tracking-[0.14em] text-concrete uppercase">
+          <div>© 2026 ATELIER KALA ARCHITECTURE. ALL RIGHTS RESERVED.</div>
+          <div class="flex items-center gap-6">
+            <a href="#top" class="hover-link hover:text-charcoal transition-colors">Instagram</a>
+            <a href="#top" class="hover-link hover:text-charcoal transition-colors">ArchDaily</a>
+            <a href="#top" class="hover-link hover:text-charcoal transition-colors">Behance</a>
+            <a href="#top" class="hover-link text-terracotta hover:text-charcoal transition-colors">Back to Top ↑</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       8. PROJECT DETAIL MODAL — FULLSCREEN DRAWER & BLUEPRINT COMPARISON SLIDER
+       ======================================================================== -->
+  <div
+    id="projectModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    class="fixed inset-0 z-[80] hidden bg-charcoal/70 backdrop-blur-sm overflow-y-auto"
+  >
+    <div class="min-h-screen w-full flex justify-end">
+      <div
+        id="modalPanel"
+        class="w-full max-w-5xl bg-alabaster text-charcoal min-h-screen shadow-2xl border-l border-hairline flex flex-col justify-between transform translate-x-full transition-transform duration-500 ease-architectural"
+      >
+        <!-- Sticky Modal Top Bar -->
+        <div class="sticky top-0 z-30 bg-alabaster/90 backdrop-blur-md px-6 sm:px-10 py-4 border-b border-hairline flex items-center justify-between">
+          <div class="flex items-center gap-3 font-mono text-xs tracking-[0.16em] uppercase">
+            <span id="modalIndex" class="text-terracotta font-bold">01</span>
+            <span class="text-charcoal/30">//</span>
+            <span id="modalCategory" class="text-concrete">RESIDENTIAL</span>
+          </div>
+          <button
+            id="closeModalBtn"
+            class="hover-link inline-flex items-center gap-2 px-4 py-2 rounded-full border border-charcoal font-mono text-xs tracking-[0.14em] uppercase hover:bg-charcoal hover:text-alabaster transition-colors"
+          >
+            <span>Close</span>
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div class="p-6 sm:p-10 md:p-12 space-y-12">
+          <!-- Title & Location Header -->
+          <div>
+            <div id="modalLocation" class="font-mono text-xs tracking-[0.18em] text-concrete uppercase mb-3">
+              ULUWATU, BALI — 2025
+            </div>
+            <h2 id="modalTitle" class="font-display text-4xl sm:text-6xl md:text-7xl font-normal tracking-[-0.02em] text-charcoal">
+              Villa Batu Putih
+            </h2>
+          </div>
+
+          <!-- INTERACTIVE BLUEPRINT VS. FINISHED RENDER SLIDER -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 font-mono text-[11px] tracking-[0.14em] uppercase text-concrete">
+              <span>INTERACTIVE STUDY // DRAG TO COMPARE CONCEPT BLUEPRINT &amp; BUILT FORM</span>
+              <span id="sliderPercentLabel" class="text-terracotta">50% ARCHITECTURAL SECTION</span>
+            </div>
+
+            <div
+              id="comparisonContainer"
+              class="relative w-full h-[320px] sm:h-[460px] md:h-[520px] rounded-2xl overflow-hidden border border-hairline select-none cursor-ew-resize bg-charcoal"
+            >
+              <!-- Layer 1 (Base): Finished Architectural Photography -->
+              <img
+                id="modalFinishedImg"
+                src=""
+                alt="Finished Architecture"
+                class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              <span class="absolute bottom-4 right-4 z-10 bg-alabaster/90 backdrop-blur-sm px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase text-charcoal">
+                BUILT REALITY
+              </span>
+
+              <!-- Layer 2 (Clipped Top): Architectural Wireframe / Blueprint Mode -->
+              <div
+                id="blueprintClipLayer"
+                class="absolute inset-0 w-full h-full blueprint-grid-bg overflow-hidden pointer-events-none"
+                style="clip-path: inset(0 50% 0 0);"
+              >
+                <!-- High-contrast inverted architectural edge render + SVG CAD overlay -->
+                <img
+                  id="modalBlueprintImg"
+                  src=""
+                  alt="Blueprint Wireframe"
+                  class="w-full h-full object-cover opacity-35 grayscale contrast-150 invert mix-blend-screen"
+                />
+                <!-- Technical CAD Dimension Overlay -->
+                <svg viewBox="0 0 800 500" preserveAspectRatio="none" class="absolute inset-0 w-full h-full stroke-alabaster/60 fill-none" stroke-width="1">
+                  <line x1="60" y1="60" x2="740" y2="60" stroke-dasharray="6 6" />
+                  <line x1="60" y1="440" x2="740" y2="440" stroke-dasharray="6 6" />
+                  <line x1="120" y1="30" x2="120" y2="470" stroke="#B85D3B" stroke-width="1.2" />
+                  <line x1="680" y1="30" x2="680" y2="470" stroke="#B85D3B" stroke-width="1.2" />
+                  <circle cx="400" cy="250" r="95" stroke-dasharray="4 4" />
+                  <line x1="270" y1="250" x2="530" y2="250" />
+                  <line x1="400" y1="120" x2="400" y2="380" />
+                </svg>
+                <span class="absolute bottom-4 left-4 bg-charcoal/90 border border-alabaster/25 px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase text-alabaster">
+                  CAD BLUEPRINT 1:50
+                </span>
+              </div>
+
+              <!-- Draggable Divider Handle -->
+              <div
+                id="comparisonHandle"
+                class="absolute top-0 bottom-0 w-[2px] bg-terracotta z-20 pointer-events-none"
+                style="left: 50%;"
+              >
+                <div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-terracotta text-alabaster shadow-lg flex items-center justify-center border-2 border-alabaster">
+                  <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concept Description + Blueprint Technical Table -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-7 space-y-5">
+              <div class="font-mono text-xs tracking-[0.18em] text-terracotta uppercase">
+                ARCHITECTURAL NARRATIVE
+              </div>
+              <p id="modalDescription" class="text-base sm:text-lg leading-relaxed text-charcoal/90 font-light">
+                Deskripsi proyek akan dimuat di sini.
+              </p>
+              <p id="modalSecondaryNote" class="text-sm sm:text-base leading-relaxed text-concrete">
+                Catatan teknis struktural.
+              </p>
+            </div>
+
+            <!-- Blueprint Specification Table -->
+            <div class="lg:col-span-5 rounded-2xl bg-travertine/70 border border-hairline p-6 font-mono text-xs">
+              <div class="pb-3 mb-4 border-b border-hairline flex justify-between items-center text-[10px] tracking-[0.18em] text-concrete uppercase">
+                <span>TECHNICAL DATASHEET</span>
+                <span>REV. 04</span>
+              </div>
+              <dl class="space-y-3.5">
+                <div class="flex justify-between gap-4 pb-2.5 border-b border-hairline">
+                  <dt class="text-concrete uppercase">SITE AREA</dt>
+                  <dd id="specArea" class="text-charcoal font-bold text-right">640 m²</dd>
+                </div>
+                <div class="flex justify-between gap-4 pb-2.5 border-b border-hairline">
+                  <dt class="text-concrete uppercase">PRIMARY MATERIAL</dt>
+                  <dd id="specMaterial" class="text-charcoal text-right">Cast Concrete &amp; Limestone</dd>
+                </div>
+                <div class="flex justify-between gap-4 pb-2.5 border-b border-hairline">
+                  <dt class="text-concrete uppercase">COMPLETION</dt>
+                  <dd id="specYear" class="text-charcoal text-right">2025</dd>
+                </div>
+                <div class="flex justify-between gap-4 pb-2.5 border-b border-hairline">
+                  <dt class="text-concrete uppercase">CLIENT</dt>
+                  <dd id="specClient" class="text-charcoal text-right">Private Collector</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <dt class="text-concrete uppercase">STATUS</dt>
+                  <dd id="specStatus" class="text-terracotta font-bold text-right">BUILT // OCCUPIED</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Secondary Project Gallery -->
+          <div class="space-y-4">
+            <div class="font-mono text-xs tracking-[0.18em] text-concrete uppercase">
+              SPATIAL DETAILS &amp; ATMOSPHERE
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="h-64 sm:h-72 rounded-2xl overflow-hidden bg-travertine border border-hairline">
+                <img
+                  id="modalGallery1"
+                  src=""
+                  alt="Spatial Detail 1"
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div class="h-64 sm:h-72 rounded-2xl overflow-hidden bg-travertine border border-hairline">
+                <img
+                  id="modalGallery2"
+                  src=""
+                  alt="Spatial Detail 2"
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer Navigation -->
+        <div class="px-6 sm:px-10 py-6 border-t border-hairline bg-travertine/50 flex flex-wrap justify-between items-center gap-4">
+          <button
+            id="nextProjectBtn"
+            class="hover-link inline-flex items-center gap-3 font-mono text-xs tracking-[0.16em] uppercase text-charcoal hover:text-terracotta transition-colors"
+          >
+            <span>Next Case Study</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <a
+            href="#contact"
+            id="modalInquireBtn"
+            class="hover-link px-5 py-2.5 rounded-full bg-charcoal text-alabaster font-mono text-xs tracking-[0.16em] uppercase hover:bg-terracotta transition-colors"
+          >
+            Inquire Similar Typology
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT — INTERACTIVITY, GSAP ANIMATIONS, FILTER & COMPARISON SLIDER
+       ======================================================================== -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // ------------------------------------------------------------------------
+    // 1. ARCHITECTURAL CASE STUDIES DATA (INDONESIAN TROPICAL MODERNISM)
+    // ------------------------------------------------------------------------
+    const PROJECTS = [
+      {
+        id: 'villa-batu-putih',
+        index: '01',
+        title: 'Villa Batu Putih',
+        category: 'Residential',
+        location: 'Uluwatu, Bali',
+        year: '2025',
+        area: '680 m²',
+        material: 'Board-Formed Concrete & Bukit Limestone',
+        client: 'Keluarga Hendrawan',
+        status: 'BUILT // COMPLETED',
+        gridClass: 'md:col-span-7',
+        aspectClass: 'h-[360px] sm:h-[480px] lg:h-[560px]',
+        image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=85',
+        gallery1: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
+        gallery2: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=900&q=80',
+        description:
+          'Berdiri di atas tebing kapur Uluwatu yang menghadap langsung ke Samudra Hindia, Villa Batu Putih dirancang sebagai rangkaian massa monolitik rendah yang meredam angin kencang pesisir sambil membingkai cakrawala laut tanpa batas.',
+        secondaryNote:
+          'Dinding batu kapur lokal dipahat secara manual untuk menciptakan insulasi termal alami, dipadukan dengan kantilever beton ekspos sepanjang 6,5 meter yang menaungi teras kolam reflektif.'
+      },
+      {
+        id: 'galeri-terracotta',
+        index: '02',
+        title: 'Galeri Terracotta',
+        category: 'Cultural',
+        location: 'Ubud, Gianyar',
+        year: '2024',
+        area: '1.150 m²',
+        material: 'Perforated Terracotta Brick & Corten Steel',
+        client: 'Yayasan Seni Nusantara',
+        status: 'BUILT // PUBLIC',
+        gridClass: 'md:col-span-5 md:mt-20',
+        aspectClass: 'h-[340px] sm:h-[420px] lg:h-[460px]',
+        image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85',
+        gallery1: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&w=900&q=80',
+        gallery2: 'https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=900&q=80',
+        description:
+          'Ruang pamer seni kontemporer yang terinspirasi oleh tradisi gerabah Bali. Fasad susunan bata terakota berongga (breeze block) menyaring cahaya matahari tropis menjadi pola geometris dramatis di sepanjang koridor galeri.',
+        secondaryNote:
+          'Sirkulasi pengunjung dirancang melingkari taman hutan hujan mikro di tengah bangunan, memungkinkan transisi meditatif antar ruang pamer.'
+      },
+      {
+        id: 'paviliun-kopi-kayu',
+        index: '03',
+        title: 'Paviliun Kopi Kayu',
+        category: 'Commercial',
+        location: 'Dago Pakar, Bandung',
+        year: '2025',
+        area: '420 m²',
+        material: 'Reclaimed Java Teak & Basalt Stone',
+        client: 'Kala Roastery Collective',
+        status: 'BUILT // COMMERCIAL',
+        gridClass: 'md:col-span-5',
+        aspectClass: 'h-[340px] sm:h-[420px] lg:h-[460px]',
+        image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
+        gallery1: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=900&q=80',
+        gallery2: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80',
+        description:
+          'Terletak di lereng berkabut Bandung Utara, paviliun ini menggabungkan struktur rangka kayu jati daur ulang dengan lantai batu andesit hitam untuk menciptakan atmosfer hangat dan akustik ruang yang tenang.',
+        secondaryNote:
+          'Atap miring asimetris mengumpulkan air hujan untuk irigasi kebun kopi eksperimental di sisi selatan tapak.'
+      },
+      {
+        id: 'rumah-hening',
+        index: '04',
+        title: 'Rumah Hening',
+        category: 'Interior',
+        location: 'Menteng, Jakarta',
+        year: '2026',
+        area: '510 m²',
+        material: 'Raw Travertine, Lime Plaster & Smoked Oak',
+        client: 'Private Sanctuary',
+        status: 'BUILT // COMPLETED',
+        gridClass: 'md:col-span-7 md:mt-16',
+        aspectClass: 'h-[360px] sm:h-[480px] lg:h-[560px]',
+        image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85',
+        gallery1: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80',
+        gallery2: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80',
+        description:
+          'Transformasi interior rumah tinggal di tengah kepadatan urban Jakarta menjadi suaka kontemplatif. Seluruh partisi non-struktural dilepas dan diganti dengan panel geser kayu ek serta plester kapur alami bertekstur lembut.',
+        secondaryNote:
+          'Pencahayaan buatan disembunyikan sepenuhnya di balik celah arsitektural (cove lighting) untuk mempertahankan kemurnian bidang dinding.'
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 2. PRELOADER ANIMATION & STUDIO CLOCK
+    // ------------------------------------------------------------------------
+    function initPreloader() {
+      const preloader = document.getElementById('preloader');
+      const counterEl = document.getElementById('preloaderCounter');
+      const barEl = document.getElementById('preloaderBar');
+      const lines = document.querySelectorAll('.blueprint-line');
+
+      // Animate SVG Blueprint Strokes
+      gsap.to(lines, {
+        strokeDashoffset: 0,
+        duration: 1.4,
+        stagger: 0.12,
+        ease: 'power3.inOut'
+      });
+
+      // Animate Percentage 0% -> 100%
+      const progress = { val: 0 };
+      gsap.to(progress, {
+        val: 100,
+        duration: 1.6,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          const rounded = Math.round(progress.val);
+          counterEl.textContent = `${rounded}%`;
+          barEl.style.width = `${rounded}%`;
+        },
+        onComplete: () => {
+          gsap.to(preloader, {
+            yPercent: -100,
+            duration: 0.9,
+            ease: 'expo.inOut',
+            onComplete: () => {
+              preloader.style.display = 'none';
+              triggerHeroEntrance();
+            }
+          });
+        }
+      });
+    }
+
+    function triggerHeroEntrance() {
+      gsap.from('.hero-reveal', {
+        y: 36,
+        opacity: 0,
+        duration: 1.05,
+        stagger: 0.12,
+        ease: 'power3.out'
+      });
+    }
+
+    // Live WIB Clock in Navbar
+    function updateStudioClock() {
+      const clockEl = document.getElementById('studioClock');
+      if (!clockEl) return;
+      try {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+        clockEl.textContent = `${formatter.format(now)} WIB`;
+      } catch (e) {
+        clockEl.textContent = '06:46 WIB';
+      }
+    }
+    updateStudioClock();
+    setInterval(updateStudioClock, 30000);
+
+    // ------------------------------------------------------------------------
+    // 3. CUSTOM CURSOR INTERACTION
+    // ------------------------------------------------------------------------
+    const cursor = document.getElementById('customCursor');
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let cursorX = mouseX;
+    let cursorY = mouseY;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animateCursor() {
+      cursorX += (mouseX - cursorX) * 0.18;
+      cursorY += (mouseY - cursorY) * 0.18;
+      if (cursor) {
+        cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+      }
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    function bindCursorTargets() {
+      document.querySelectorAll('.project-card').forEach((el) => {
+        el.addEventListener('mouseenter', () => cursor && cursor.classList.add('is-project'));
+        el.addEventListener('mouseleave', () => cursor && cursor.classList.remove('is-project'));
+      });
+
+      document.querySelectorAll('.hover-link').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          if (cursor && !cursor.classList.contains('is-project')) {
+            cursor.classList.add('is-link');
+          }
+        });
+        el.addEventListener('mouseleave', () => cursor && cursor.classList.remove('is-link'));
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. RENDER & FILTER SELECTED WORKS GRID
+    // ------------------------------------------------------------------------
+    const projectsGrid = document.getElementById('projectsGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function renderProjects(category = 'All') {
+      const filtered =
+        category === 'All'
+          ? PROJECTS
+          : PROJECTS.filter((p) => p.category === category);
+
+      projectsGrid.innerHTML = filtered
+        .map(
+          (project) => `
+          <article
+            data-project-id="${project.id}"
+            class="project-card group cursor-pointer ${
+              category === 'All' ? project.gridClass : 'md:col-span-6'
+            }"
+          >
+            <div class="project-img-wrap relative w-full ${project.aspectClass} rounded-2xl overflow-hidden bg-travertine border border-hairline">
+              <img
+                src="${project.image}"
+                onerror="this.src='https://placehold.co/1200x800/E8E6DF/141413?text=${encodeURIComponent(project.title)}'"
+                alt="${project.title} — ${project.location}"
+                loading="lazy"
+                class="w-full h-full object-cover"
+              />
+              <!-- Top-left index badge -->
+              <div class="absolute top-4 left-4 bg-alabaster/90 backdrop-blur-md px-3 py-1 rounded-full font-mono text-[11px] tracking-[0.16em] text-charcoal border border-hairline">
+                ${project.index} // ${project.category.toUpperCase()}
+              </div>
+              <!-- Mobile-friendly tap hint -->
+              <div class="md:hidden absolute bottom-4 right-4 bg-charcoal/85 text-alabaster px-3 py-1.5 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase">
+                Inspect →
+              </div>
+            </div>
+
+            <div class="pt-5 flex flex-wrap justify-between items-baseline gap-2 border-b border-hairline pb-4">
+              <div>
+                <h3 class="font-display text-3xl sm:text-4xl text-charcoal group-hover:text-terracotta transition-colors duration-300">
+                  ${project.title}
+                </h3>
+                <p class="font-mono text-xs tracking-[0.14em] text-concrete uppercase mt-1">
+                  ${project.location}
+                </p>
+              </div>
+              <div class="font-mono text-xs tracking-[0.16em] text-charcoal/80">
+                ${project.area} — ${project.year}
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      // Re-bind card clicks & cursor effects
+      document.querySelectorAll('.project-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-project-id');
+          openProjectModal(id);
+        });
+      });
+
+      bindCursorTargets();
+
+      // Subtle stagger entrance on filter switch
+      gsap.from('#projectsGrid .project-card', {
+        y: 24,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power3.out'
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => {
+          b.classList.remove('active', 'bg-charcoal', 'text-alabaster', 'border-charcoal');
+          b.classList.add('bg-transparent', 'text-charcoal', 'border-hairline');
+        });
+        btn.classList.add('active', 'bg-charcoal', 'text-alabaster', 'border-charcoal');
+        btn.classList.remove('bg-transparent', 'border-hairline');
+
+        const selectedCategory = btn.getAttribute('data-filter');
+        renderProjects(selectedCategory);
+      });
+    });
+
+    // ------------------------------------------------------------------------
+    // 5. PROJECT DETAIL MODAL & BLUEPRINT COMPARISON SLIDER
+    // ------------------------------------------------------------------------
+    const modal = document.getElementById('projectModal');
+    const modalPanel = document.getElementById('modalPanel');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const nextProjectBtn = document.getElementById('nextProjectBtn');
+    const modalInquireBtn = document.getElementById('modalInquireBtn');
+
+    let currentProjectIdx = 0;
+
+    function openProjectModal(projectId) {
+      const idx = PROJECTS.findIndex((p) => p.id === projectId);
+      if (idx === -1) return;
+      currentProjectIdx = idx;
+      const p = PROJECTS[idx];
+
+      // Populate Modal Fields
+      document.getElementById('modalIndex').textContent = p.index;
+      document.getElementById('modalCategory').textContent = p.category.toUpperCase();
+      document.getElementById('modalLocation').textContent = `${p.location.toUpperCase()} — ${p.year}`;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDescription').textContent = p.description;
+      document.getElementById('modalSecondaryNote').textContent = p.secondaryNote;
+
+      document.getElementById('specArea').textContent = p.area;
+      document.getElementById('specMaterial').textContent = p.material;
+      document.getElementById('specYear').textContent = p.year;
+      document.getElementById('specClient').textContent = p.client;
+      document.getElementById('specStatus').textContent = p.status;
+
+      const finishedImg = document.getElementById('modalFinishedImg');
+      const blueprintImg = document.getElementById('modalBlueprintImg');
+      finishedImg.src = p.image;
+      blueprintImg.src = p.image;
+
+      document.getElementById('modalGallery1').src = p.gallery1;
+      document.getElementById('modalGallery2').src = p.gallery2;
+
+      // Reset Comparison Slider to 50%
+      setComparisonPosition(50);
+
+      // Show Modal with Slide-In Drawer Transition
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      if (cursor) cursor.classList.remove('is-project');
+
+      requestAnimationFrame(() => {
+        modalPanel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeProjectModal() {
+      modalPanel.classList.add('translate-x-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 480);
+    }
+
+    closeModalBtn.addEventListener('click', closeProjectModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeProjectModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeProjectModal();
+      }
+    });
+
+    nextProjectBtn.addEventListener('click', () => {
+      const nextIdx = (currentProjectIdx + 1) % PROJECTS.length;
+      openProjectModal(PROJECTS[nextIdx].id);
+    });
+
+    modalInquireBtn.addEventListener('click', () => {
+      const currentCategory = PROJECTS[currentProjectIdx].category;
+      const selectEl = document.getElementById('projectType');
+      if (selectEl) selectEl.value = currentCategory;
+      closeProjectModal();
+    });
+
+    // Interactive Comparison Slider (Mouse & Touch)
+    const comparisonContainer = document.getElementById('comparisonContainer');
+    const blueprintClipLayer = document.getElementById('blueprintClipLayer');
+    const comparisonHandle = document.getElementById('comparisonHandle');
+    const sliderPercentLabel = document.getElementById('sliderPercentLabel');
+    let isDraggingSlider = false;
+
+    function setComparisonPosition(percent) {
+      const clamped = Math.max(4, Math.min(96, percent));
+      blueprintClipLayer.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+      comparisonHandle.style.left = `${clamped}%`;
+      sliderPercentLabel.textContent = `${Math.round(clamped)}% CAD BLUEPRINT`;
+    }
+
+    function updateSliderFromClientX(clientX) {
+      const rect = comparisonContainer.getBoundingClientRect();
+      const offsetX = clientX - rect.left;
+      const pct = (offsetX / rect.width) * 100;
+      setComparisonPosition(pct);
+    }
+
+    comparisonContainer.addEventListener('mousedown', (e) => {
+      isDraggingSlider = true;
+      updateSliderFromClientX(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingSlider) return;
+      updateSliderFromClientX(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      isDraggingSlider = false;
+    });
+
+    // Touch support for Mobile & Tablet
+    comparisonContainer.addEventListener(
+      'touchstart',
+      (e) => {
+        isDraggingSlider = true;
+        if (e.touches[0]) updateSliderFromClientX(e.touches[0].clientX);
+      },
+      { passive: true }
+    );
+    comparisonContainer.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!isDraggingSlider || !e.touches[0]) return;
+        updateSliderFromClientX(e.touches[0].clientX);
+      },
+      { passive: true }
+    );
+    window.addEventListener('touchend', () => {
+      isDraggingSlider = false;
+    });
+
+    // ------------------------------------------------------------------------
+    // 6. MOBILE MENU & CONSULTATION FORM SUBMISSION
+    // ------------------------------------------------------------------------
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    const consultationForm = document.getElementById('consultationForm');
+    const formSuccessBanner = document.getElementById('formSuccessBanner');
+    const formSuccessText = document.getElementById('formSuccessText');
+
+    consultationForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('clientName').value.trim();
+      const type = document.getElementById('projectType').value;
+
+      formSuccessText.textContent = `Terima kasih, ${name}. Brief untuk tipologi ${type} telah tercatat dalam sistem studio kami dan akan segera ditinjau oleh prinsipal arsitek.`;
+      formSuccessBanner.classList.remove('hidden');
+      consultationForm.reset();
+    });
+
+    // ------------------------------------------------------------------------
+    // 7. GSAP SCROLLTRIGGER PARALLAX & SECTION REVEALS
+    // ------------------------------------------------------------------------
+    window.addEventListener('load', () => {
+      initPreloader();
+      renderProjects('All');
+
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Image Subtle Parallax
+        gsap.to('#heroParallaxImg', {
+          yPercent: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#heroParallaxImg',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+
+        // Philosophy Cards Entrance
+        gsap.utils.toArray('.philosophy-card').forEach((card) => {
+          gsap.from(card, {
+            y: 32,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 86%'
+            }
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
